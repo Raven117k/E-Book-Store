@@ -1,0 +1,209 @@
+<?php
+session_start();
+// Include the database connection file
+require 'connection.php';
+
+// Get the user ID (you'll need to implement user authentication)
+$user_id = $_SESSION["user_id"]; // Replace with the actual user ID
+
+// Display cart contents
+$query = "SELECT * FROM add_to_cart INNER JOIN bookdetails on add_to_cart.book_id = bookdetails.book_id WHERE add_to_cart.user_id = $user_id;";
+$result = $conn->query($query);
+
+
+
+
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<!-- Mirrored from bookland.dexignzone.com/xhtml/shop-cart.html by HTTrack Website Copier/3.x [XR&CO'2014], Sat, 19 Aug 2023 09:39:59 GMT -->
+
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="keywords" content="" />
+	<meta name="author" content="" />
+	<meta name="robots" content="" />
+	<meta name="description" content="Bookland-Book Store Ecommerce Website" />
+	<meta property="og:title" content="Bookland-Book Store Ecommerce Website" />
+	<meta property="og:description" content="Bookland-Book Store Ecommerce Website" />
+	<meta property="og:image" content="../../makaanlelo.com/tf_products_007/bookland/xhtml/social-image.html" />
+	<meta name="format-detection" content="telephone=no">
+
+	<!-- FAVICONS ICON -->
+	<link rel="shortcut icon" type="image/x-icon" href="images/favicon.png" />
+
+	<!-- PAGE TITLE HERE -->
+	<title>Hey, Have You Tried E-Books?</title>
+
+	<!-- MOBILE SPECIFIC -->
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+
+	<!-- STYLESHEETS -->
+	<link rel="stylesheet" type="text/css" href="css/style.css">
+	<link rel="stylesheet" type="text/css" href="icons/fontawesome/css/all.min.css">
+	<link rel="stylesheet" type="text/css" href="icons/themify/themify-icons.css">
+	<link rel="stylesheet" type="text/css" href="vendor/bootstrap-select/dist/css/bootstrap-select.min.css">
+
+
+	<!-- GOOGLE FONTS-->
+	<link rel="preconnect" href="https://fonts.googleapis.com/">
+	<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&amp;family=Poppins:wght@100;200;300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+	<div class="page-wraper">
+		<div id="loading-area" class="preloader-wrapper-1">
+			<div class="preloader-inner">
+				<div class="preloader-shade"></div>
+				<div class="preloader-wrap"></div>
+				<div class="preloader-wrap wrap2"></div>
+				<div class="preloader-wrap wrap3"></div>
+				<div class="preloader-wrap wrap4"></div>
+				<div class="preloader-wrap wrap5"></div>
+			</div>
+		</div>
+		<!-- Header -->
+		<?php
+		require "header.php";
+
+		?>
+		<!-- Header End -->
+
+		<div class="page-content">
+			<!-- inner page banner -->
+			<div class="dz-bnr-inr overlay-secondary-dark dz-bnr-inr-sm" style="background-image:url(images/background/bg3.jpg);">
+				<div class="container">
+					<div class="dz-bnr-inr-entry">
+						<h1>Cart</h1>
+						<nav aria-label="breadcrumb" class="breadcrumb-row">
+							<ul class="breadcrumb">
+								<li class="breadcrumb-item"><a href="index.php"> Home</a></li>
+								<li class="breadcrumb-item">Cart</li>
+							</ul>
+						</nav>
+					</div>
+				</div>
+			</div>
+			<!-- inner page banner End-->
+
+			<!-- contact area -->
+			<section class="content-inner shop-account">
+				<!-- Product -->
+				<div class="container">
+					<div class="row mb-5">
+						<div class="col-lg-12">
+							<div class="table-responsive">
+								<table class="table check-tbl">
+									<thead>
+										<tr>
+											<th>Product</th>
+											<th>Product name</th>
+											<th>Unit Price</th>
+											<th>Quantity</th>
+											<th>Update</th>
+											<th>Total</th>
+											<th class="text-end">Close</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr>
+											<?php
+											$grand_total = 0;
+											while ($data = mysqli_fetch_assoc($result)) {
+
+											?>
+												<td class="product-item-img"><img src="AdminPanel/ActionFiles/<?php echo $data['book_image'] ?>" alt=""></td>
+												<td class="product-item-name"><?php echo $data['book_name'] ?></td>
+												<td class="product-item-price">$<?php echo $data['bookprice'] ?></td>
+												<td class="product-item-quantity">
+													<form method="post" action="updatecart.php">
+														<input type="hidden" name="cart_id" value="<?php echo $data['cart_id'] ?>">
+														<div class="quantity btn-quantity style-1 me-3">
+															<input id="demo_vertical2" type="number" value="<?php echo $data['quantity'] ?>" min="1" max="5" name="quantity" />
+														</div>
+												<td><input type="submit" name="update" value="Update" class="btn btn-success"></td>
+												</form>
+												<?php
+												$quantity = $data['quantity'];
+												$price_per_unit = $data['bookprice'];
+												$total = $quantity * $price_per_unit;
+												$grand_total += $total;
+
+
+												?>
+												<td class="product-item-totle">$<?php echo $total?></td>
+												<td class="product-item-close"><a href="cartremove.php?cartid=<?php echo $data['cart_id'] ?>" class="ti-close"></a></td>
+										</tr>
+
+									</tbody>
+								<?php	} ?>
+								</table>
+							</div>
+						</div>
+					</div>
+					<?php ?>
+					<div class="row">
+						<div class="col-lg-12">
+							<div class="widget">
+							<h3 class="text-center">Cart Subtotal</h3>
+								<?php
+								$tax_rate = 0.08;
+								$tax_amount = $grand_total * $tax_rate;
+								$grand_total_with_tax = $grand_total + $tax_amount;
+								echo "<table class='table-bordered check-tbl m-b25'>";
+								echo "<tbody>";
+								echo "<tr><td>Cart Subtotal</td><td>$" . number_format($grand_total, 2) . "</td></tr>";
+								echo "<tr><td>Shipping</td><td>Free Shipping</td></tr>";
+								echo "<tr><td>Tax (8%)</td><td>$" . number_format($tax_amount, 2) . "</td></tr>";
+								echo "<tr><td>Total</td><td>$" . number_format($grand_total_with_tax, 2) . "</td></tr>";
+								echo "</tbody>";
+								echo "</table>";
+								?>
+								<div class="form-group m-b25">
+									<a href="shop-checkout.php" class="btn btn-primary btnhover" type="button">Proceed to Checkout</a>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Product END -->
+			</section>
+			<!-- contact area End-->
+
+		</div>
+
+		<!-- Footer -->
+		<?php
+		require "footer.php";
+
+
+		?>
+		<!-- Footer End -->
+
+		<button class="scroltop" type="button"><i class="fas fa-arrow-up"></i></button>
+	</div>
+
+
+	<!-- JAVASCRIPT FILES ========================================= -->
+	<script src="js/jquery.min.js"></script><!-- JQUERY MIN JS -->
+	<script src="vendor/wow/wow.min.js"></script><!-- WOW JS -->
+	<script src="vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script><!-- BOOTSTRAP MIN JS -->
+	<script src="vendor/bootstrap-select/dist/js/bootstrap-select.min.js"></script><!-- BOOTSTRAP SELECT MIN JS -->
+	<script src="vendor/counter/waypoints-min.js"></script><!-- WAYPOINTS JS -->
+	<script src="vendor/counter/counterup.min.js"></script><!-- COUNTERUP JS -->
+	<script src="vendor/swiper/swiper-bundle.min.js"></script><!-- SWIPER JS -->
+	<script src="js/dz.carousel.js"></script><!-- DZ CAROUSEL JS -->
+	<script src="js/dz.ajax.js"></script><!-- AJAX -->
+	<script src="js/custom.js"></script><!-- CUSTOM JS -->
+
+</body>
+
+<!-- Mirrored from bookland.dexignzone.com/xhtml/shop-cart.html by HTTrack Website Copier/3.x [XR&CO'2014], Sat, 19 Aug 2023 09:39:59 GMT -->
+
+</html>
